@@ -1,0 +1,21 @@
+{
+  "audience": "Local Venture Loop operator checking runner activity; no user research performed.",
+  "context": "One read-only loopback page, usable from narrow or wide viewports and with keyboard alone.",
+  "primaryTask": "Find the currently running or most recent Creation run, then understand its current node, blockers and decisions.",
+  "successOutcome": "The operator can identify the campaign, day, lane, mode and state; trace next steps and read recorded events without mistaking a preview or fixture for a real post.",
+  "evidence": {
+    "stated": ["Five independent workflow lanes", "Read-only fixture or configured snapshots", "Look up run detail on demand", "No GUI verification or external assets"],
+    "assumptions": ["On repeat visits the operator may follow activity automatically; a manually chosen scope should not move during polling", "The supplied callbacks provide structured runner summaries, not raw logs"],
+    "questions": []
+  },
+  "informationArchitecture": ["Studio mode, runner gate and snapshot freshness", "Campaign, day, lane and run scope", "Run state and current node", "Workflow path with branch destinations and recorded step states", "Newest-first events, package fingerprint and schedule"],
+  "journeys": [
+    {"entry": "Initial load", "action": "Read the auto-selected run and current node", "feedback": "Connecting, then populated or empty", "success": "Newest running run, otherwise most recent Creation", "backOrRecovery": "Return to Follow runner or refresh after a connection failure", "keyboard": "Skip link and native controls"},
+    {"entry": "Run scope", "action": "Choose campaign, day, lane and optionally a run from that scope", "feedback": "Selection is stable; detail shows loading, unavailable or ready", "success": "Map and timeline match the selected run", "backOrRecovery": "Switch scope or re-enable automatic selection", "keyboard": "Labelled selects and pressed buttons"},
+    {"entry": "Held or awaiting review", "action": "Read the reason, inspect the active node and read the latest event", "feedback": "Reason and node have text labels; terminal outcomes are distinct from recorded posts", "success": "Operator can explain what stopped and whether any upload is confirmed", "backOrRecovery": "Read-only; there is nothing to undo", "keyboard": "Normal document reading order"}
+  ],
+  "decisions": ["Editorial cream and charcoal with signal accents; labels carry meaning independently of color.", "A native ordered list and explicit branch/back badges replace a pan-and-zoom diagram: easier to read on a phone and with a screen reader, at the cost of a less spatial map.", "Keep the last good snapshot on transport failure and label it stale; never present failed detail as fresh.", "Polling never moves focus. Preserve DOM for unchanged data and avoid animated status changes."] ,
+  "components": {"connection": ["connecting", "polling", "stale", "unavailable"], "scope": ["automatic", "manual", "no campaigns", "no runs"], "detail": ["loading", "empty", "ready", "stale", "unavailable"], "outcomes": ["fixture", "configured", "unknown mode", "no upload confirmed", "held for review", "recorded post"], "keyboard": ["skip link", "visible focus", "labelled controls", "native form interaction"]},
+  "motionPlan": "No required motion, canvas, WebGL, external fonts, or network assets.",
+  "acceptance": [{"method": "Fixture HTTP smoke tests and running fixture-journal HTTP readback", "status": "passed"}, {"method": "Source review and JavaScript syntax check", "status": "passed"}, {"method": "Responsive layout, keyboard and visual browser walkthrough", "status": "unverified", "reason": "Desktop tool did not establish a matching test browser PID; no input was attempted."}]
+}

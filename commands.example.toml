@@ -1,0 +1,30 @@
+# Inert by default: this file cannot launch anything. Copy it and configure
+# only reviewed, operator-controlled commands. This is not an OS sandbox.
+schema = 1
+
+[actions]
+
+# Example shape (intentionally commented out; there is no such worker here):
+# [actions.research]
+# argv = ["/absolute/path/to/python3", "-I", "/absolute/path/to/reviewed_worker.py"]
+# timeout_s = 300                          # required, positive and finite
+# inherit_env = ["RESEARCH_SETTING"]       # optional; explicitly opt in per name
+#
+# argv[0] is absolute or a bare name searched on the worker's PATH. Other argv
+# tokens are literal; no shell, templates, tilde expansion, or resolution
+# relative to this file. Relative scripts/args are interpreted by the worker
+# from the private attempt cwd. Use absolute paths for installed scripts.
+# Default env: PATH from the platform's os.defpath, HOME/TMPDIR set to the
+# attempt cwd. Explicit inheritance can override these; inherited PATH must
+# contain only absolute entries. Keep the config, code, and PATH dirs trusted.
+#
+# Protocol: read one compact, key-sorted UTF-8 venture-loop/request-v1 object
+# followed by a newline on stdin. Finish all work before writing exactly one
+# venture-loop/result-v1 object to stdout. Echo invocation_id exactly; status
+# is "ok" or "hold", output is an object, and hold needs a short nonblank
+# reason (at most 240 characters). Exit 0 for a receipt. Stdout is limited to
+# 1 MiB; stderr is discarded and capped at 64 KiB. Only documented hold codes
+# are visible; other reason text is redacted. Never put secrets in output.
+# timeout_s is clamped to the request deadline. See docs/worker-protocol.md.
+# Do not daemonize. STOP or timeout can kill the local process group but cannot
+# undo side effects. Reconcile uncertain invocations; do not blindly retry.

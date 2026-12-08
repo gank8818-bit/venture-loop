@@ -1,0 +1,22 @@
+.venture-loop/
+.demo*/
+.local-demo*/
+fixture-state/
+INSTALL-RECEIPT.json
+*.sqlite3*
+__pycache__/
+.venv/
+.env*
+commands.local.toml
+.agent-loops/
+.venture-skill.*/
+.venv*/
+.scratch/
+proof/
+private-packages/
+TemporaryDirectory.*/
+.DS_Store
+# Local operator sources are never part of the public release.
+/docs/mini-handover.md
+/docs/current-system.md
+/scripts/stage_mini.py

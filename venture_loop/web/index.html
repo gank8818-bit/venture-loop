@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Read-only operations desk for the local Venture Loop runner.">
+  <title>Operations desk · Venture Loop</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script defer src="/dashboard.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to operations desk</a>
+  <header class="masthead">
+    <div class="masthead-inner shell">
+      <div class="wordmark">
+        <span class="brand-mark" aria-hidden="true">VL<span>.</span></span>
+        <span>Venture Loop <small>Runner observatory</small></span>
+      </div>
+      <div class="connection">
+        <span id="connection" class="signal" role="status" data-tone="neutral">Connecting</span>
+        <button id="refresh" class="mast-button" type="button">Refresh</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="shell" tabindex="-1">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="overline"><span class="index">VL / OPS</span> Local monitor <span class="divider" aria-hidden="true"></span> Read only</p>
+        <h1 id="page-title">Operations desk<span>.</span></h1>
+        <p class="lede">Follow the studio runner, from campaign intake to the last recorded decision.</p>
+      </div>
+      <dl class="signals" aria-label="Runner signals">
+        <div><dt>Data mode</dt><dd id="mode" data-tone="neutral">Not reported</dd></div>
+        <div><dt>Runner gate</dt><dd id="gate" data-tone="neutral">Not reported</dd></div>
+        <div><dt>Snapshot</dt><dd><time id="as-of">Not received</time><span id="clock-zone" class="signal-note">Asia/Shanghai</span></dd></div>
+      </dl>
+    </section>
+
+    <p id="connection-warning" class="notice" hidden></p>
+    <noscript><p class="notice">JavaScript is required to read and refresh runner snapshots. This page cannot change the runner.</p></noscript>
+
+    <section class="scope" aria-labelledby="scope-title">
+      <header class="section-top">
+        <div>
+          <p class="overline"><span class="index">01</span> Navigator</p>
+          <h2 id="scope-title">Run scope</h2>
+        </div>
+        <button id="follow" class="button" aria-pressed="true" type="button" disabled>Follow runner</button>
+      </header>
+      <div class="selectors">
+        <label for="campaign">Campaign
+          <select id="campaign" disabled><option>Waiting for status</option></select>
+        </label>
+        <label for="day">Campaign day
+          <select id="day" disabled><option>All days</option></select>
+        </label>
+        <label for="run-select">Run in scope
+          <select id="run-select" disabled><option>No runs yet</option></select>
+        </label>
+      </div>
+      <div id="lanes" class="lanes" role="group" aria-label="Workflow lane">
+        <button class="lane-button" type="button" data-lane="shortlist" aria-pressed="false" disabled><span class="lane-num" aria-hidden="true">01</span><span class="lane-label">Shortlist</span><span class="lane-count" hidden></span></button>
+        <button class="lane-button" type="button" data-lane="brief" aria-pressed="false" disabled><span class="lane-num" aria-hidden="true">02</span><span class="lane-label">Brief</span><span class="lane-count" hidden></span></button>
+        <button class="lane-button" type="button" data-lane="creation" aria-pressed="true" disabled><span class="lane-num" aria-hidden="true">03</span><span class="lane-label">Creation</span><span class="lane-count" hidden></span></button>
+        <button class="lane-button" type="button" data-lane="release" aria-pressed="false" disabled><span class="lane-num" aria-hidden="true">04</span><span class="lane-label">Release</span><span class="lane-count" hidden></span></button>
+        <button class="lane-button" type="button" data-lane="video" aria-pressed="false" disabled><span class="lane-num" aria-hidden="true">05</span><span class="lane-label">Video</span><span class="lane-count" hidden></span></button>
+      </div>
+      <p id="scope-note" class="scope-note">Waiting for the first snapshot.</p>
+    </section>
+
+    <section class="run" aria-labelledby="run-title">
+      <header class="run-head">
+        <div>
+          <p id="run-kicker" class="overline">Selected run</p>
+          <h2 id="run-title">Finding runner activity</h2>
+          <p id="run-subtitle" class="run-subtitle">Runner status will appear here.</p>
+        </div>
+        <div class="run-side">
+          <span id="run-state" class="pill" data-tone="neutral">Connecting</span>
+          <p id="upload-note" class="upload-note" hidden></p>
+        </div>
+      </header>
+      <div id="run-readout" hidden>
+        <dl class="readout">
+          <div><dt id="node-heading">Current node</dt><dd id="current-node">—</dd></div>
+          <div><dt>Updated</dt><dd><time id="run-updated">—</time></dd></div>
+        </dl>
+        <div id="run-reason" class="run-reason" hidden>
+          <p id="reason-title" class="overline">Run note</p>
+          <p id="reason-text"></p>
+        </div>
+      </div>
+      <nav class="jump-links" aria-label="Inspect selected scope">
+        <a href="#workflow-title">Workflow map <span aria-hidden="true">↓</span></a>
+        <a href="#timeline-title">Event timeline <span aria-hidden="true">↓</span></a>
+      </nav>
+    </section>
+    <p id="run-announcement" class="sr-only" role="status"></p>
+
+    <div class="work-grid">
+      <section class="panel workflow" aria-labelledby="workflow-title">
+        <header class="section-top panel-top">
+          <div>
+            <p class="overline"><span class="index">02</span> Execution path</p>
+            <h2 id="workflow-title" tabindex="-1">Workflow map</h2>
+          </div>
+          <span id="step-count" class="marker">—</span>
+        </header>
+        <p id="workflow-note" class="panel-note">Waiting for workflow data.</p>
+        <ol id="workflow-list" class="steps" role="list" aria-label="Workflow steps"></ol>
+      </section>
+
+      <div class="rail">
+        <section class="panel" aria-labelledby="timeline-title">
+          <header class="section-top panel-top">
+            <div>
+              <p class="overline"><span class="index">03</span> Activity record</p>
+              <h2 id="timeline-title" tabindex="-1">Event timeline</h2>
+            </div>
+            <span id="event-count" class="marker">—</span>
+          </header>
+          <p id="timeline-note" class="panel-note">Select a run to see its recorded events.</p>
+          <ol id="timeline-list" class="events" role="list" aria-label="Run events, newest first"></ol>
+        </section>
+
+        <section id="package" class="panel package" aria-labelledby="package-title" hidden>
+          <header class="panel-top">
+            <p class="overline">Fingerprint</p>
+            <h2 id="package-title">Recorded package</h2>
+          </header>
+          <p class="panel-note" id="package-note">Manifest metadata only; not evidence of an upload.</p>
+          <dl class="package-fields">
+            <div><dt>ID</dt><dd id="package-id">—</dd></div>
+            <div><dt>Manifest SHA-256</dt><dd><code id="package-sha">—</code></dd></div>
+          </dl>
+        </section>
+
+        <section class="panel schedule" aria-labelledby="schedule-title">
+          <header class="panel-top">
+            <p class="overline"><span class="index">04</span> Runner clock</p>
+            <h2 id="schedule-title">Schedule</h2>
+          </header>
+          <p id="schedule-note" class="panel-note">Asia/Shanghai · Rules, not an execution guarantee.</p>
+          <dl class="schedule-fields">
+            <div><dt>Shortlist starts</dt><dd id="schedule-shortlist">—</dd></div>
+            <div><dt>Shortlist cutoff</dt><dd id="schedule-shortlist_cutoff">—</dd></div>
+            <div><dt>Brief starts</dt><dd id="schedule-brief">—</dd></div>
+            <div><dt>Creation starts</dt><dd id="schedule-creation">—</dd></div>
+            <div><dt>Video not before</dt><dd id="schedule-video_not_before">—</dd></div>
+          </dl>
+        </section>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span>Venture Loop / Local, read-only</span>
+      <span>Workflow snapshot <code id="workflow-hash">—</code></span>
+    </footer>
+  </main>
+</body>
+</html>

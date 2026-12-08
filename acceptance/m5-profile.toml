@@ -1,0 +1,11 @@
+# Append to the shipped workflow for a private Apple Silicon acceptance day.
+# Inherit studio.minimum_macos from the base; this profile only narrows delivery and architecture.
+# arm64 is shared by Apple Silicon; this does not claim M5 hardware test results.
+[target]
+architectures = ["arm64"]
+delivery = "private"
+
+[target.rehearsal_subject]
+slug = "field-cards-acceptance"
+name = "Field Cards"
+idea = "Create and find field observations in a local native card deck. This is a preselected engineering test, not a vetted market idea."

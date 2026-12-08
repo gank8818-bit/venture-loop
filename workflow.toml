@@ -1,0 +1,331 @@
+# Copy this file, edit the graph, then run `python3 -m venture_loop --workflow <copy> validate`.
+# Nodes are listed in reading order. `next` / `routes`, not list order, control execution.
+schema = 1
+
+[studio]
+name = "Venture Loop"
+timezone = "Asia/Shanghai"
+minimum_macos = "15.0"          # Exact app deployment target, not the verification host's OS.
+
+[schedule]
+shortlist = "21:30"           # Evening before Day 1 only.
+shortlist_cutoff = "06:35"    # Next morning. No new work or accepted late result.
+brief = "06:50"               # Deterministic preparation; never rewrites a graph.
+creation = "07:20"            # One start per campaign/date, replacing the two legacy triggers.
+video_not_before = "09:00"    # Video is independently admitted after a same-day release/site.
+
+[campaign]
+days = 7
+
+[[campaign.themes]]
+label = "Discovery + build"
+focus = "Choose the exact vetted S1 and ship the first working version of its core action."
+
+[[campaign.themes]]
+label = "Social uploads"
+focus = "Make the actual core action easy to demo with built-in samples. Write truthful promo material; Creation posts nothing."
+
+[[campaign.themes]]
+label = "First run & onboarding"
+focus = "A new user should succeed in the first minute. Add clear empty states, permission-denied handling and discoverable onboarding."
+
+[[campaign.themes]]
+label = "Core feature depth"
+focus = "Land one deep improvement to the product's main job. Test realistic input, progress and cancellation."
+
+[[campaign.themes]]
+label = "Visual polish & accessibility"
+focus = "No new features. Verify native type and color, Light/Dark Mode, keyboard use, VoiceOver and Reduce Motion."
+
+[[campaign.themes]]
+label = "Completeness & reliability"
+focus = "Remove stubs, test failure paths on intended targets, and add a user-initiated feedback path. Finish, do not start."
+
+[[campaign.themes]]
+label = "Final review + lessons"
+focus = "Close remaining defects. Verify the final installer; write the week review, lessons and the final changelog."
+
+[lanes.shortlist]
+label = "Shortlist"
+start = "shortlist"
+
+[[lanes.shortlist.nodes]]
+id = "shortlist"
+label = "Generate and independently vet ideas"
+kind = "task"
+action = "generate_shortlist"
+capability = "answer"
+instruction = "Use the existing shortlist admission policy: one generator and two independent critics; bounded to five batches, eight hours or the supplied deadline, whichever comes first. Provide the exact target date, stable top-ranked S1 and the evidence for both independent passes. If none qualify, return a private hold, not a BUILD candidate. Do not contact users or change product files."
+next = "@succeeded"
+
+[lanes.brief]
+label = "Daily brief"
+start = "prepare_brief"
+
+[[lanes.brief.nodes]]
+id = "prepare_brief"
+label = "Prepare the exact day and theme"
+kind = "control"
+action = "prepare_brief"
+next = "@succeeded"
+
+[lanes.creation]
+label = "Creation"
+start = "exec_approval"
+
+[[lanes.creation.nodes]]
+id = "exec_approval"
+label = "01 · Approve the day’s scope"
+kind = "task"
+action = "approve"
+capability = "answer"
+instruction = "Return an exact BUILD, MODIFY or STOP. Day 1 cannot bypass the admitted S1. On later days keep the exact approved slug and thesis, and fix any blocking defect before today's theme. Specify the permissions, objective and concrete acceptance checks."
+next = "exec_approval_decide"
+
+[[lanes.creation.nodes]]
+id = "exec_approval_decide"
+label = "Approval gate"
+kind = "control"
+action = "approval_gate"
+routes = { BUILD = "exec_research", MODIFY = "@held", STOP = "@held" }
+
+[[lanes.creation.nodes]]
+id = "exec_research"
+label = "02 · Research tools and feasibility"
+kind = "task"
+action = "research"
+capability = "inspect"
+uses = ["exec_approval"]
+instruction = "Identify the shortest credible native implementation route and cite concrete constraints. No project changes."
+next = "exec_research_market"
+
+[[lanes.creation.nodes]]
+id = "exec_research_market"
+label = "02b · Research market and audience"
+kind = "task"
+action = "market_research"
+capability = "inspect"
+uses = ["exec_approval", "exec_research"]
+instruction = "Find the closest alternatives and the specific Mac audience. Separate observed evidence from hypotheses."
+next = "exec_validation"
+
+[[lanes.creation.nodes]]
+id = "exec_validation"
+label = "03 · Validate the customer problem"
+kind = "task"
+action = "customer_validation"
+capability = "answer"
+uses = ["exec_approval", "exec_research_market"]
+instruction = "State the real customer situation, the uncertainty and the smallest useful test. No outreach or posting."
+next = "exec_spec"
+
+[[lanes.creation.nodes]]
+id = "exec_spec"
+label = "04 · Lock BUILD scope"
+kind = "control"
+action = "lock_scope"
+next = "exec_automation"
+
+[[lanes.creation.nodes]]
+id = "exec_automation"
+label = "05 · Plan the build and retain lessons"
+kind = "task"
+action = "plan"
+capability = "answer"
+uses = ["exec_research", "exec_research_market", "exec_validation"]
+instruction = "Plan one shippable improvement within the immutable scope. Capture project and business memory as context, not permission."
+next = "exec_build"
+
+[[lanes.creation.nodes]]
+id = "exec_build"
+label = "06a · Build the application"
+kind = "task"
+action = "build"
+capability = "build"
+uses = ["exec_automation"]
+instruction = "Build the scoped native app in the designated product directory only. Report concrete file and test changes. Never publish."
+next = "exec_frontend"
+
+[[lanes.creation.nodes]]
+id = "exec_frontend"
+label = "06b · Refine the interface"
+kind = "task"
+action = "frontend"
+capability = "build"
+uses = ["exec_build"]
+instruction = "Polish the one approved workflow. Use native semantic system type and colors, and keep an explicit way to quit."
+next = "exec_backend"
+
+[[lanes.creation.nodes]]
+id = "exec_backend"
+label = "06c · Harden behavior and failure paths"
+kind = "task"
+action = "backend"
+capability = "build"
+uses = ["exec_build", "exec_frontend"]
+instruction = "Harden persistence, edge cases and recovery without expanding scope."
+next = "exec_verify"
+
+[[lanes.creation.nodes]]
+id = "exec_verify"
+label = "07 · Verify the exact installer"
+kind = "task"
+action = "verify"
+capability = "verify"
+uses = ["exec_build", "exec_frontend", "exec_backend", "exec_debug"]
+instruction = "Build an installer candidate and independently check the app inside that exact installer: test results, intended architecture slices and minimum OS, resources, strict signature and actual runtime on intended hosts. Return the sealed bytes' ref and concrete evidence. Cross-compilation alone is not proof."
+max_visits = 11
+next = "exec_review"
+
+[[lanes.creation.nodes]]
+id = "exec_review"
+label = "08 · Independent product review"
+kind = "task"
+action = "review"
+capability = "inspect"
+uses = ["exec_verify"]
+instruction = "Use a fresh read-only reviewer. Check the locked scope and actual test/artifact evidence. Return one typed PASS, REWORK or STOP tied to this exact verification invocation and installer. Never infer success from the builder's claims."
+max_visits = 11
+next = "exec_review_decide"
+
+[[lanes.creation.nodes]]
+id = "exec_review_decide"
+label = "Review gate · PASS / REWORK / HOLD"
+kind = "control"
+action = "review_gate"
+max_visits = 11
+routes = { PASS = "exec_feedback", REWORK = "exec_debug", HOLD = "@held" }
+
+[[lanes.creation.nodes]]
+id = "exec_debug"
+label = "Repair · then verify again"
+kind = "task"
+action = "repair"
+capability = "build"
+uses = ["exec_verify", "exec_review"]
+instruction = "Repair the specific independently identified problem, not the scope. A fresh verification and review must follow."
+max_visits = 10
+next = "exec_verify"
+
+[[lanes.creation.nodes]]
+id = "exec_feedback"
+label = "09 · Read available feedback"
+kind = "control"
+action = "feedback_context"
+next = "exec_improve"
+
+[[lanes.creation.nodes]]
+id = "exec_improve"
+label = "10 · Record learning and next action"
+kind = "task"
+action = "learn"
+capability = "answer"
+uses = ["exec_review", "exec_feedback"]
+instruction = "Record what was tested, what happened, what you learned and the smallest next action. Unavailable feedback is not measured zero."
+next = "exec_final"
+
+[[lanes.creation.nodes]]
+id = "exec_final"
+label = "11 · Write the daily outcome"
+kind = "task"
+action = "finalize"
+capability = "answer"
+uses = ["exec_build", "exec_review", "exec_improve"]
+instruction = "Write a truthful summary and a Day N of 7 changelog. On Day 7 also supply the product review and the week's lessons. No release or upload claims."
+next = "exec_handoff"
+
+[[lanes.creation.nodes]]
+id = "exec_handoff"
+label = "12 · Seal the reviewed package"
+kind = "control"
+action = "seal_package"
+next = "@succeeded"
+
+[lanes.release]
+label = "Release & site"
+start = "pub_gate"
+
+[[lanes.release.nodes]]
+id = "pub_gate"
+label = "Release gate · verify package and bytes"
+kind = "control"
+action = "release_gate"
+next = "pub_release"
+
+[[lanes.release.nodes]]
+id = "pub_release"
+label = "Publish the installer release"
+kind = "task"
+action = "publish_release"
+capability = "release"
+instruction = "Use only the independently revalidated exact package. Return its immutable release locator after confirmed readback, not a request accepted by a queue."
+next = "pub_site"
+
+[[lanes.release.nodes]]
+id = "pub_site"
+label = "Update and verify the portfolio site"
+kind = "task"
+action = "publish_site"
+capability = "release"
+uses = ["pub_release"]
+instruction = "Update the portfolio from the same package and verify the resulting public page. Do not start video or cross-post."
+next = "pub_feedback"
+
+[[lanes.release.nodes]]
+id = "pub_feedback"
+label = "Collect available feedback"
+kind = "task"
+action = "collect_feedback"
+capability = "feedback"
+uses = ["pub_release", "pub_site"]
+instruction = "Report only collected product feedback. Keep unreported numbers null. No posting or new outreach."
+next = "@succeeded"
+
+[lanes.video]
+label = "Daily video"
+start = "video_gate"
+
+[[lanes.video.nodes]]
+id = "video_gate"
+label = "Select an exact current release"
+kind = "control"
+action = "video_gate"
+next = "video_capture"
+
+[[lanes.video.nodes]]
+id = "video_capture"
+label = "Capture and verify real app motion"
+kind = "task"
+action = "capture"
+capability = "media"
+instruction = "Use the approved Mac worker and exact released app. Verify the final installer architecture and signature at intake. Capture only the owned app window, muted, at 1×, with a real action/result. Hold if recording, ownership, permission, privacy or motion evidence is missing. A still is not motion."
+next = "video_music"
+
+[[lanes.video.nodes]]
+id = "video_music"
+label = "Select and verify the instrumental"
+kind = "task"
+action = "music"
+capability = "media"
+instruction = "Choose a fresh cleared instrumental and verify the exact whole source: no voice or vocal samples, rights and credits, and measured beats. Do not reuse the historical private test track."
+next = "video_render"
+
+[[lanes.video.nodes]]
+id = "video_render"
+label = "Author, render and independently check"
+kind = "task"
+action = "render"
+capability = "media"
+uses = ["video_capture", "video_music"]
+instruction = "Days 1–6: truthful voice-free visual build diary; Day 7: distinct final premiere with real app footage, not still-derived hero/cover. Use one opening title and optional sparse caption, 1× proof, 30–50 seconds. Check encoded bytes, speech-free audio, timing, crops and rights."
+next = "video_preview"
+
+[[lanes.video.nodes]]
+id = "video_preview"
+label = "Stage the exact YouTube preview"
+kind = "task"
+action = "preview"
+capability = "preview"
+uses = ["video_render"]
+instruction = "Stage exact video, cover, copy, channel and privacy for human approval. Use the normal approved preview connector only. Never confirm, submit, upload or cross-post from this runner."
+next = "@awaiting_review"
